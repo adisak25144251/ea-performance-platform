@@ -1,0 +1,34 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: ea_platform
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  ai:
+    build: ./ai-service
+    container_name: ea-ai-service
+    ports:
+      - "8000:8000"
+
+  web:
+    build: ./web
+    container_name: ea-web
+    environment:
+      DATABASE_URL: postgresql://user:password@db:5432/ea_platform
+      AI_SERVICE_URL: http://ai:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+      - ai
+
+volumes:
+  db_data:
